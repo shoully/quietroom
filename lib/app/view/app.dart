@@ -1,43 +1,38 @@
-import 'package:authentication_repository/authentication_repository.dart';
-import 'package:flow_builder/flow_builder.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:quietroom/app/app.dart';
+import 'package:quietroom/login/view/login_page.dart';
 import 'package:quietroom/theme.dart';
 
 class App extends StatelessWidget {
-  const App({
-    required AuthenticationRepository authenticationRepository,
-    super.key,
-  }) : _authenticationRepository = authenticationRepository;
-
-  final AuthenticationRepository _authenticationRepository;
-
-  @override
-  Widget build(BuildContext context) {
-    return RepositoryProvider.value(
-      value: _authenticationRepository,
-      child: BlocProvider(
-        create: (_) => AppBloc(
-          authenticationRepository: _authenticationRepository,
-        ),
-        child: const AppView(),
-      ),
-    );
-  }
-}
-
-class AppView extends StatelessWidget {
-  const AppView({super.key});
+  const App({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      title: 'Quiet Room: Tactical Zen Defense',
+      debugShowCheckedModeBanner: false,
       theme: theme,
-      home: FlowBuilder<AppStatus>(
-        state: context.select((AppBloc bloc) => bloc.state.status),
-        onGeneratePages: onGenerateAppViewPages,
-      ),
+      builder: (context, child) {
+        if (!kIsWeb || child == null) return child ?? const SizedBox.shrink();
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            if (constraints.maxWidth <= 520) return child;
+            return ColoredBox(
+              color: const Color(0xFF0F172A),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 460, maxHeight: 860),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: child,
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+      home: const LoginPage(),
     );
   }
 }

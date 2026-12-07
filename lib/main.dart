@@ -1,21 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:authentication_repository/authentication_repository.dart';
-import 'package:bloc/bloc.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/services.dart';
 import 'package:quietroom/app/app.dart';
-import 'firebase_options.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  Bloc.observer = const AppBlocObserver();
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-
-  final authenticationRepository = AuthenticationRepository();
-  await authenticationRepository.user.first;
-
-  runApp(App(authenticationRepository: authenticationRepository));
+  // Enable Full-Screen Immersive Mode
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  
+  runApp(const App());
 }
